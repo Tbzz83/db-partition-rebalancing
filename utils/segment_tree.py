@@ -1,5 +1,22 @@
 """
 https://www.geeksforgeeks.org/dsa/segment-tree-data-structure/
+
+We need our nodes of the segment tree to store a range [start,end].
+
+We could take all the values from [start,end] and use those values in
+a list to construct the segment tree, however that would require an input
+of all the keys instead of the desired leaf node key ranges. It would also produce 
+a key with a number of leaf nodes that isn't known to the caller. The caller
+may want a specific number of leaf nodes guaranteed.
+
+So what we do instead, is pair up those desired range of leaf node key ranges
+into a list of tuples:
+[(1,4), (5,10) ... ]
+
+and use that list to construct the segment tree, since we can still sort this 
+list. This allows us to pass in a list of desired leaf nodes and get a tree
+that we can still efficiently query that will have a guarunteed known number
+of leaf nodes to the caller.
 """
 
 import collections
