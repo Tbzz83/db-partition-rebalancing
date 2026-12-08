@@ -2,90 +2,10 @@
 # Use segment tree or other data structure for storing key ranges per node so the Manager 
 # can assign them properly
 
-from typing import Any
-from __init__ import logger
-
-from segment_tree import SegmentTree
-from node import Node
-
-class Partition:
-    def __init__(self, id: int, start: int, end: int) -> None:
-        self.id: int = id
-        self.start: int = start
-        self.end: int = end
-        self.size: int = 0
-        self.keys = set()
-        self.node: Node|None = None
-
-    def in_range(self, key: int):
-        return self.start <= key <= self.end
-
-    def add_key(self, key: int):
-        if self.in_range(key):
-            self.keys.add(key)
-            self.size += 1
-            return
-
-        raise Exception(f"Key {key} cannot be allocated to this partition {self}")
-
-    def remove_key(self, key: int):
-        if self.in_range(key):
-            self.keys.remove(key)
-            self.size -= 1
-            return
-
-    def __repr__(self) -> str:
-        s = ""
-        if self.node:
-            s += f"node: {self.node.id}, "
-        s += f"""start: {self.start}, end: {self.end}, size: {self.size}, keys: {self.keys}"""
-        return s
-
-class Partitions:
-    """
-    This type holds the underlying segment tree data structure
-    which can be used to fetch partitions from a key by searching the 
-    segment tree ranges
-    """
-    def __init__(self, key_ranges: list[tuple[int,int]]) -> None:
-        self.seg_tree: SegmentTree = SegmentTree(key_ranges)
-        leaves = self.seg_tree.get_leaves()
-        for i, leaf in enumerate(leaves):
-            partition = Partition(i,leaf.start, leaf.end)
-            leaf.data = partition
-
-    def __len__(self):
-        """
-        Return the number of leaves of the segment tree, i.e the number
-        of partitions (not total nodes in the tree)
-        """
-        return self.seg_tree.num_leaves
-
-    def num_total_nodes(self):
-        """
-        Returns the number of total nodes in the segment tree, including leaf nodes
-        """
-
-        return self.seg_tree.num_nodes
-
-    def get_partition_from_key(self, k: int) -> Partition | None:
-        node = self.seg_tree.get_node(k)
-
-        if not node:
-            return None
-
-        part = node.data
-
-        if not part:
-            return None
-
-        return part
-
-    def get_all_partitions(self) -> list[Any]:
-        return list(map(lambda x: x.data , self.seg_tree.get_leaves()))
-
-    def print_tree(self):
-        self.seg_tree.print_tree()
+from .log import logger
+from .node import Node
+from .partition import Partition
+from .partitions import Partitions
 
 class Manager:
     def __init__(self, num_partitions: int, num_keys: int, num_nodes: int) -> None:

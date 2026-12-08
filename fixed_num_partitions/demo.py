@@ -1,4 +1,4 @@
-from fixed_num_partitions import Manager
+from .manager import Manager
 
 NUM_PARTITIONS=1_000
 NUM_NODES=5
